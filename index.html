@@ -162,6 +162,8 @@ textarea{min-height:80px}
 .lglab{width:100%;font-size:14px;margin-bottom:2px}
 .uprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}.uprow b{width:100%;font-size:15px}.uprow .btn{flex:1;margin:0;text-align:center}
 #v-trfull{padding:6px!important}.trfit{display:block;margin:0 auto;border-radius:12px;max-width:100%;max-height:calc(100dvh - 92px);width:auto;height:auto}.trfit.zoom{max-height:none;width:100%}
+#kidbtn{max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:1}
+.sbox button b,.sbox button span,.sbox button small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 </style>
 </head>
 <body>
@@ -174,7 +176,7 @@ textarea{min-height:80px}
 
 <!-- HOME -->
 <section class="view" id="v-home">
-<div class="chips lang" id="langbar"></div>
+<div class="chips lang" id="langbar" style="margin-top:10px"></div>
 <div id="setupbox"></div>
 <div class="strip" id="today"></div>
 <button class="sosbtn" data-go="sos">🚨 Emergency</button>
@@ -617,7 +619,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)};
-const kid=()=>S.kids[S.cur]||null;
+const kid=()=>S.kids[S.cur]||(S.kids.length?(S.cur=0,S.kids[0]):null);
 const ageOf=k=>{if(!k)return null;if(k.dob){const b=new Date(k.dob+'T00:00');const n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a}return k.age!==''&&k.age!=null?+k.age:null};
 const groupOf=a=>a==null?'3-6':a<3?'0-3':a<6?'3-6':a<13?'6-12':a<18?'13-18':'18+';
 const bandTxt=a=>a==null?'🎂 Add date of birth or age':`🎂 ${a} years · the app shows ${AGES.find(x=>x[0]==groupOf(a))[1]} ${AGES.find(x=>x[0]==groupOf(a))[2]} content`;
@@ -632,6 +634,7 @@ window.addEventListener('popstate',()=>{try{show(location.hash.slice(1)||'home')
 function show(v){
  if(!TITLES[v])v='home';
  if(v==='share'&&view!=='share'){shs=0;shok=false}
+ if(v==='setup'&&view!=='setup'&&typeof ss!=='undefined'){ss=0;ek=null}
  if(v==='find'&&view!=='find'){const k=kid();fs=k?.finder?.goal?.length?FQ.length:0}
  if(view==='music'&&v!=='music')stopSnd();
  view=v;
@@ -1470,7 +1473,7 @@ document.getElementById('v-me').addEventListener('click',e=>{const f=e.target.cl
 /* ---------- VOICE TYPING ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const LANGS={en:'en-IN',hi:'hi-IN',pa:'pa-IN'};
-if(SR){new MutationObserver(()=>{document.querySelectorAll('textarea:not([data-mic])').forEach(ta=>{ta.dataset.mic=1;const b=document.createElement('button');b.type='button';b.className='btn alt mic';b.textContent='🎤 Speak';b.onclick=()=>{try{const r=new SR();r.lang=LANGS[S.lang||'en'];r.onresult=ev=>{ta.value=(ta.value?ta.value+' ':'')+ev.results[0][0].transcript;ta.dispatchEvent(new Event('input',{bubbles:true}))};r.onerror=()=>toast('Voice typing is not allowed here. Use the mic on your keyboard');r.start();toast('🎤 Listening…')}catch(x){toast('Use the mic on your keyboard')}};ta.after(b)})}).observe(document.body,{childList:true,subtree:true})}
+if(SR){new MutationObserver(()=>{document.querySelectorAll('textarea:not([data-mic]):not(#bin):not(#imcode)').forEach(ta=>{ta.dataset.mic=1;const b=document.createElement('button');b.type='button';b.className='btn alt mic';b.textContent='🎤 Speak';b.onclick=()=>{try{const r=new SR();r.lang=LANGS[S.lang||'en'];r.onresult=ev=>{ta.value=(ta.value?ta.value+' ':'')+ev.results[0][0].transcript;ta.dispatchEvent(new Event('input',{bubbles:true}))};r.onerror=()=>toast('Voice typing is not allowed here. Use the mic on your keyboard');r.start();toast('🎤 Listening…')}catch(x){toast('Use the mic on your keyboard')}};ta.after(b)})}).observe(document.body,{childList:true,subtree:true})}
 /* ---------- PRINT ---------- */
 const printNow=()=>{try{window.print()}catch(e){toast('Printing is not allowed here. Use Copy summary instead')}};
 
@@ -1575,12 +1578,13 @@ R.setup=()=>{
  $('sbox').innerHTML=h;$('sprev').style.visibility=ss?'visible':'hidden';$('snext').textContent=st==='done'?'Open my app ✓':'Next →';
 };
 function readStep(){
- const k=S.kids[ek];const v=id=>$(id)?.value?.trim()??'';const sel=id=>[...document.querySelectorAll('#'+id+' .chip.on')].map(b=>b.dataset.v);
+ if(ek==null||!S.kids[ek])ek=Math.min(S.cur||0,Math.max(S.kids.length-1,0));const k=S.kids[ek];const v=id=>$(id)?.value?.trim()??'';const sel=id=>[...document.querySelectorAll('#'+id+' .chip.on')].map(b=>b.dataset.v);
  const st=SSTEPS[ss];
  if(st==='you')S.parent={name:v('pn'),phone:v('pp'),city:v('pc')};
+ if(!k&&st!=='you'){save();return}
  if(st==='child'){k.name=v('kn');k.dob=v('kd');k.age=v('ka');k.cond=sel('kc');k.talk=sel('kt')[0]||''}
  if(st==='senses'){k.hates=sel('kh');k.triggers=v('ktr');k.signs=sel('ks');k.calms=sel('kca');k.avoid=v('kav')}
- if(st==='health'){k.missed=v('kmi');k.allergy=v('kal');k.blood=v('kb');k.health=v('khe');k.weight=v('kw');k.height=v('kht');k.diet=v('kdi');k.notes=$('kno').value.trim()}
+ if(st==='health'){k.missed=v('kmi');k.allergy=v('kal');k.blood=v('kb');k.health=v('khe');k.weight=v('kw');k.height=v('kht');k.diet=v('kdi');k.notes=$('kno')?.value.trim()||''}
  if(k){const d=new Date();k.rev=Date.now();k.updated=d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}
  save();
 }
@@ -1598,7 +1602,7 @@ $('sbox').onclick=e=>{
  if(chip&&chip.dataset.du){const f=S.circle[+chip.parentElement.dataset.fi];f.duties=f.duties||[];const i=f.duties.indexOf(chip.dataset.du);i<0?f.duties.push(chip.dataset.du):f.duties.splice(i,1);save();chip.classList.toggle('on');return}
  const v=id=>$(id).value.trim();
  if(t.id==='kadd'){readStep();S.kids.push({id:uid(),name:'',dob:'',cond:[],talk:'',hates:[],calms:[],signs:[],meds:[]});ek=S.kids.length-1;save();R.setup()}
- if(t.id==='kdel'){S.kids.splice(ek,1);ek=0;S.cur=0;save();R.setup()}
+ if(t.id==='kdel'){if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Tap again to remove '+(k.name||'this child');return}S.kids.splice(ek,1);ek=0;S.cur=0;save();toast('Removed');R.setup()}
  if(t.id==='madd'){if(!v('mn'))return;readStep();k.meds.push({n:v('mn'),d:v('md'),t:v('mt')});(k.medhist=k.medhist||[]).push({d:today(),n:v('mn'),dose:v('md')});save();R.setup()}
  if(t.dataset.mrm){readStep();{const m=k.meds[+t.dataset.mrm];(k.medhist=k.medhist||[]).push({d:today(),n:m.n,dose:m.d,stop:1})}k.meds.splice(+t.dataset.mrm,1);save();R.setup()}
  if(t.id==='cadd'){if(!v('cp')&&!v('cn'))return;S.contacts.push({id:uid(),role:$('cr').value,name:v('cn'),phone:v('cp')});save();R.setup()}
@@ -1608,7 +1612,7 @@ $('sbox').onclick=e=>{
  if(t.id==='hadd'){if(!v('hp'))return;S.help.push({name:v('hn')||'My person',phone:v('hp')});save();R.setup()}
  if(t.dataset.hrm){S.help.splice(+t.dataset.hrm,1);save();R.setup()}
  if(t.id==='bcopy')copy('PACTBK:'+btoa(unescape(encodeURIComponent(JSON.stringify(S)))));
- if(t.id==='bgo'){try{const m=$('bin').value.match(/PACTBK:([A-Za-z0-9+/=]+)/);S=Object.assign(blank(),JSON.parse(decodeURIComponent(escape(atob(m[1])))));save();toast('Restored ✓');R.setup()}catch(x){toast('That backup did not work')}}
+ if(t.id==='bgo'){try{const m=$('bin').value.match(/PACTBK:([A-Za-z0-9+/=]+)/);S=Object.assign(blank(),JSON.parse(decodeURIComponent(escape(atob(m[1])))));if(!(S.cur<S.kids.length))S.cur=0;ek=null;save();toast('Restored ✓');R.setup();renderLang&&renderLang()}catch(x){toast('That backup did not work')}}
 };
 
 show(location.hash.slice(1)||'home');
