@@ -25,7 +25,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 header{background:var(--main);color:#fff;padding:14px max(16px,env(safe-area-inset-left)) 18px;position:sticky;top:0;z-index:5}
 .hrow{display:flex;align-items:center;gap:10px;max-width:760px;margin:auto}
-.hrow h1{font-size:20px;margin:0;flex:1;font-weight:900;line-height:1.1}
+.hrow h1{font-size:20px;margin:0;flex:1;min-width:0;font-weight:900;line-height:1.1;overflow-wrap:anywhere}
 .back{background:#ffffff22;border:0;color:#fff;border-radius:12px;min-width:44px;height:44px;font-size:22px}
 .kid{background:#fff;color:var(--main);border:0;border-radius:99px;padding:8px 14px;font-weight:800;min-height:44px}
 main{max-width:760px;margin:auto;padding:16px}
@@ -155,14 +155,14 @@ textarea{min-height:80px}
 .src a{color:var(--main);font-weight:800}
 :root[data-theme=dark] .src a{color:#9fb6ff}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .src a{color:#9fb6ff}}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#152042;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;display:none;z-index:9}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;background:#152042;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;display:none;z-index:9}
 .helper{background:#fff;color:#111;border:4px solid var(--sos);border-radius:20px;padding:18px}
 .helper h2{color:var(--sos)}
 @media print{header,.noprint{display:none}}
 .lglab{width:100%;font-size:14px;margin-bottom:2px}
 .uprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}.uprow b{width:100%;font-size:15px}.uprow .btn{flex:1;margin:0;text-align:center}
-#v-trfull{padding:6px!important}.trfit{display:block;margin:0 auto;border-radius:12px;max-width:100%;max-height:calc(100dvh - 92px);width:auto;height:auto}.trfit.zoom{max-height:none;width:100%}
-#kidbtn{max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:1}
+#v-trfull{padding:6px!important}.trfit{display:block;margin:0 auto;border-radius:12px;max-width:100%;max-height:calc(100dvh - 120px);width:auto;height:auto}.trfit.zoom{max-height:none;width:100%}
+#kidbtn{max-width:42vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:1}
 .sbox button b,.sbox button span,.sbox button small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .hero{display:flex;align-items:center;gap:14px;width:100%;margin:10px 0 12px;padding:10px 14px;border:0;border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 2px 10px #0001;text-align:left;font:inherit;cursor:pointer}.hero img,.hero .hph{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;border:3px solid #ffd60a}.hero .hph{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;background:#eef2ff;color:#23408e}.hero .hph small{font-size:12px;font-weight:800}.hero .hn{display:flex;flex-direction:column;min-width:0}.hero .hn b{font-size:26px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hero .hn small{font-size:15px;color:var(--soft);font-weight:700}
 </style>
@@ -677,7 +677,7 @@ R.helper=()=>{
  const k=kid();const p=S.parent;
  if(!k){$('helpercard').innerHTML='<h2>Please help</h2><p>Add a child in My setup to fill this card.</p>';return}
  const contact=p.phone||(S.contacts.find(x=>['parent2','family','friend'].includes(x.role))||{}).phone;
- $('helpercard').innerHTML=`<h2>🧩 Please be patient with me</h2>
+ $('helpercard').innerHTML=`<div id="hcph"></div><h2>🧩 Please be patient with me</h2>
  <p style="font-size:20px;margin:4px 0"><b>My name is ${esc(k.name)}.</b> ${k.cond?.includes('A')?'I am autistic.':''} ${k.cond?.includes('H')?'I have ADHD.':''}</p>
  <p style="font-size:18px">${k.talk==='Non-verbal'?'I do not speak. I may not answer you.':'I may not answer or look at you.'} Loud voices, touch and crowds can scare me.</p>
  <ul class="list" style="font-size:18px">
@@ -685,6 +685,7 @@ R.helper=()=>{
  ${k.allergy?`<li><i>⚠️</i>Allergy: <b>${esc(k.allergy)}</b></li>`:''}
  ${(k.meds||[]).length?`<li><i>💊</i>Medicines: ${k.meds.map(m=>esc(m.n)).join(', ')}</li>`:''}
  ${k.health?`<li><i>🩺</i>${esc(k.health)}</li>`:''}</ul>`;
+ loadMedia().then(()=>{const ph=latestPhoto();const el=$('hcph');if(ph&&el){try{el.innerHTML=`<img src="${URL.createObjectURL(ph.blob)}" alt="" style="width:120px;height:120px;border-radius:50%;object-fit:cover;float:right;margin:0 0 8px 10px;border:4px solid #ffd60a">`}catch(e){}}}).catch(()=>{});
 };
 /* DECODER */
 let dfilter='all';
