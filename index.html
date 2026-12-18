@@ -463,6 +463,9 @@ textarea{min-height:80px}
 <details class="card" id="tredit"><summary style="font-weight:900;font-size:17px;cursor:pointer;min-height:32px">✏️ Edit card details</summary>
 <label for="tru">UDID number (from the disability card)</label><input id="tru">
 <label for="tra">Address</label><input id="tra">
+<label for="trch">Certified by (hospital or institute, optional)</label><input id="trch" placeholder="e.g. PGIMER Chandigarh">
+<label for="trcn">Certificate or UDID number (optional)</label><input id="trcn">
+<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="trcg" style="width:auto;min-height:0"> Government or government-approved hospital or institute</label>
 <label for="trx">Anything else airport staff should know</label><input id="trx" placeholder="e.g. Needs a window seat, gets scared of the security beep">
 <button class="btn wide" id="trsave" style="margin-top:10px">Save</button></details>
 <h3>✈️ If you fly</h3>
@@ -1416,12 +1419,16 @@ async function drawTravel(){const k=kid(),t=TR(k),a=ageOf(k),W=1080,P=56,F='Aria
  const pass=draw=>{let y=0;if(draw){c.fillStyle='#fff';c.fillRect(0,0,W,cv.height);c.fillStyle='#d8f0dc';c.fillRect(0,0,W,118);c.fillStyle='#14213d';c.font=`700 52px ${F}`;c.textBaseline='top';const ttl=T('Special needs support card').toUpperCase();c.fillText(ttl,(W-c.measureText(ttl).width)/2,34);c.fillStyle='#2e7d32';c.fillRect(0,118,W,6);c.strokeStyle='#14213d';c.lineWidth=4;c.strokeRect(2,2,W-4,cv.height-4)}
   y=160;const ps=260;if(draw){c.save();c.beginPath();c.rect(P,y,ps,ps);c.clip();if(img){const s=Math.max(ps/img.width,ps/img.height);c.drawImage(img,P+(ps-img.width*s)/2,y+(ps-img.height*s)/2,img.width*s,img.height*s)}else{c.fillStyle='#f1f3f8';c.fillRect(P,y,ps,ps);c.fillStyle='#8a90a6';c.font=`700 30px ${F}`;const pt=T('PHOTO');c.fillText(pt,P+(ps-c.measureText(pt).width)/2,y+ps/2-15)}c.restore();c.strokeStyle='#14213d';c.lineWidth=3;c.strokeRect(P,y,ps,ps)}
   const tx=P+ps+40,tw=W-tx-P;c.textBaseline='top';c.font=`400 26px ${F}`;let ty=y;if(draw){c.fillStyle='#5a6488';c.fillText(T('NAME'),tx,ty)}ty+=32;c.font=`700 56px ${F}`;if(draw)c.fillStyle='#14213d';ty=draw?wrap(c,k.name,tx,ty,tw,62):ty+62;c.font=`400 34px ${F}`;if(draw){c.fillStyle='#333';c.fillText(a!=null?T('Age')+': '+a+' '+T('years'):'',tx,ty+2)}ty+=50;
-  c.font=`700 ${big.length>12?44:56}px ${F}`;if(draw){c.fillStyle='#b3261e';ty=wrap(c,big,tx,ty,tw,58);c.fillStyle='#14213d';c.font=`700 36px ${F}`;wrap(c,T('(SPECIAL NEEDS PERSON)'),tx,ty+6,tw,44)}
+  c.font=`700 ${big.length>12?44:56}px ${F}`;if(draw){c.fillStyle='#b3261e';ty=wrap(c,big,tx,ty,tw,58);c.fillStyle='#14213d';c.font=`900 38px ${F}`;wrap(c,T('(SPECIAL NEEDS PERSON)'),tx,ty+6,tw,44)}
   y+=ps+32;
+  const meas2x=(t,w,lh)=>{c.font=`700 30px ${F}`;let n=1,line='';for(const wd of String(t).split(' ')){const s=line?line+' '+wd:wd;if(c.measureText(s).width>w&&line){n++;line=wd}else line=s}return n*lh};
+  if(t.ch){const CW={A:'autism',H:'ADHD',DS:'Down syndrome',ID:'intellectual disability',CP:'cerebral palsy',SN:'special needs',own:(t.own||'special needs').toLowerCase()};const cw=(t.labels||['SN']).map(x=>T(CW[x]||'special needs')).join(T(' and '));
+   let line=T('Medically certified as a person with')+' '+cw+' '+T('by')+' '+t.ch+(t.cg?', '+T('a Government or Government-approved hospital or institute'):'')+'.'+(t.cn?' '+T('Certificate or UDID no.')+': '+t.cn:'');
+   c.font=`700 30px ${F}`;const lh=40;const h=meas2x(line,W-2*P-40,lh)+28;if(draw){c.fillStyle='#eef4ee';c.fillRect(P,y,W-2*P,h);c.fillStyle='#2e7d32';c.fillRect(P,y,8,h);c.fillStyle='#14213d';c.font=`700 30px ${F}`;wrap(c,line,P+24,y+14,W-2*P-40,lh)}y+=h+18}
   let secN=0;const sec=(title,lines,bg,fs=33,BF=F,bw=400)=>{secN++;title=secN+'. '+title.toUpperCase();const tw=W-2*P-40;c.font=`700 34px ${F}`;const th=meas2(title,tw,42);let h=16+th+18;const lh=fs*1.32;for(const l of lines){h+=meas(l,tw,lh,fs,BF,bw)}h+=18;if(draw){c.fillStyle='#fff';c.fillRect(P,y,W-2*P,h);c.strokeStyle='#14213d';c.lineWidth=2;c.strokeRect(P,y,W-2*P,h);c.fillStyle='#f1f3f8';c.fillRect(P+1,y+1,W-2*P-2,th+24);c.fillStyle='#14213d';c.fillRect(P,y+th+25,W-2*P,2);c.font=`700 34px ${F}`;let yy=wrap(c,title,P+20,y+14,tw,42)+22;c.fillStyle='#111';c.font=`${bw} ${fs}px ${BF}`;for(const l of lines)yy=wrap(c,l,P+20,yy,tw,lh)}y+=h+18};
   const meas2=(t,w,lh)=>{c.font=`700 34px ${F}`;let n=1,line='';for(const wd of String(t).split(' ')){const s=line?line+' '+wd:wd;if(c.measureText(s).width>w&&line){n++;line=wd}else line=s}return n*lh};
   const meas=(t,w,lh,fs,BF=F,bw=400)=>{c.font=`${bw} ${fs}px ${BF}`;let n=1,line='';for(const wd of String(t).split(' ')){const s=line?line+' '+wd:wd;if(c.measureText(s).width>w&&line){n++;line=wd}else line=s}return n*lh};
-  sec(T('I may not be able to'),may.map(x=>'• '+T(x)),'#fff4d6');
+  sec(T('I may not be able to'),may.map(x=>'• '+T(x)),'#fff4d6',33,F,700);
   sec(T('Support needed'),pls.map(x=>'• '+T(x)),'#dcf5ea');
   if(t.extra||k.allergy)sec(T('Additional information'),[t.extra,k.allergy?'Allergy: '+k.allergy:''].filter(Boolean),'#ffe3e3');
   sec(T('Parent or guardian'),[`${T('Name')}: ${S.parent.name||'—'}`,`${T('Phone')}: ${S.parent.phone||'—'}`,t.udid?'UDID: '+t.udid:'',t.addr?T('Address')+': '+t.addr:''].filter(Boolean),'#eef2ff');
@@ -1431,7 +1438,7 @@ async function drawTravel(){const k=kid(),t=TR(k),a=ageOf(k),W=1080,P=56,F='Aria
  cv.width=W;cv.height=5000;const H=pass(false);cv.height=H;pass(true);return cv}
 R.travel=async()=>{const k=kid();let nk=$('trneed');if(!nk){nk=document.createElement('div');nk.id='trneed';$('v-travel').prepend(nk)}nk.innerHTML=k?'':needKid;[...$('v-travel').children].forEach(e=>{if(e!==nk)e.style.display=k?'':'none'});if(!k){$('trimg').removeAttribute('src');return}const t=TR(k);
  $('trlab').innerHTML=TLAB.map(x=>`<button class="chip${t.labels.includes(x[0])?' on':''}" data-tl="${x[0]}">${x[2]}</button>`).join('');$('trown').hidden=!t.labels.includes('own');$('trown').value=t.own||'';
- $('trplace').innerHTML=TPL.map(x=>`<button class="chip${t.place==x[0]?' on':''}" data-tp="${x[0]}">${x[1]} ${x[2]}</button>`).join('');$('tru').value=t.udid||'';$('tra').value=t.addr||'';$('trx').value=t.extra||'';try{const cv=await drawTravel();$('trimg').src=cv.toDataURL('image/png')}catch(e){console.error(e);toast('Could not draw the card. Please try again.')}};
+ $('trplace').innerHTML=TPL.map(x=>`<button class="chip${t.place==x[0]?' on':''}" data-tp="${x[0]}">${x[1]} ${x[2]}</button>`).join('');$('tru').value=t.udid||'';$('tra').value=t.addr||'';$('trx').value=t.extra||'';$('trch').value=t.ch||'';$('trcn').value=t.cn||'';$('trcg').checked=!!t.cg;try{const cv=await drawTravel();$('trimg').src=cv.toDataURL('image/png')}catch(e){console.error(e);toast('Could not draw the card. Please try again.')}};
 $('trlab').onclick=e=>{const b=e.target.closest('[data-tl]');if(!b)return;const t=TR(kid()),v=b.dataset.tl;if(v==='SN'){t.labels=['SN']}else{t.labels=t.labels.filter(x=>x!=='SN');const i=t.labels.indexOf(v);i<0?t.labels.push(v):t.labels.splice(i,1);if(!t.labels.length)t.labels=['SN']}save();R.travel()};
 $('trplace').onclick=e=>{const b=e.target.closest('[data-tp]');if(!b)return;TR(kid()).place=b.dataset.tp;save();R.travel()};
 $('trown').onchange=e=>{TR(kid()).own=e.target.value.trim();save();R.travel()};
@@ -1440,7 +1447,7 @@ R.trfull=async()=>{const im=$('trfimg');im.classList.remove('zoom');if(!kid()){g
  const src=$('trimg').getAttribute('src');if(src&&src.startsWith('data:image')){im.src=src;return}
  im.removeAttribute('src');im.alt='Making the card…';try{const cv=await drawTravel();im.src=cv.toDataURL('image/png');$('trimg').src=im.src}catch(e){console.error('trfull',e);im.alt='';toast('Could not draw the card. Please try again.');go('travel')}};
 $('trfimg').onclick=()=>$('trfimg').classList.toggle('zoom');
-$('trsave').onclick=()=>{const k=kid(),t=TR(k);t.udid=$('tru').value.trim();t.addr=$('tra').value.trim();t.extra=$('trx').value.trim();save();$('tredit').open=false;R.travel();toast('Saved ✓')};
+$('trsave').onclick=()=>{const k=kid(),t=TR(k);t.udid=$('tru').value.trim();t.addr=$('tra').value.trim();t.extra=$('trx').value.trim();t.ch=$('trch').value.trim();t.cn=$('trcn').value.trim();t.cg=$('trcg').checked;save();$('tredit').open=false;R.travel();toast('Saved ✓')};
 $('trshare').onclick=async()=>{const k=kid();try{const b=await (await fetch($('trimg').src)).blob();const f=new File([b],k.name.replace(/\W+/g,'_')+'_travel_card.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.append(a);a.click();a.remove();toast('Saved ✓ If not, press and hold the picture')}catch(e){toast('Press and hold the picture to save')}};
 $('trudid').onclick=async()=>{await loadDocs();const u=docs.find(d=>d.type==='udid');if(!u){toast('Scan the UDID card in Reports and papers first');go('docs');return}curDoc=u.id;go('docview')};
 
@@ -1535,6 +1542,7 @@ const printNow=()=>{try{window.print()}catch(e){toast('Printing is not allowed h
 
 /* ---------- LANGUAGES: English, Hindi, Punjabi ---------- */
 const I18N=[
+['Medically certified as a person with','चिकित्सकीय रूप से प्रमाणित व्यक्ति, जिसे है:','ਡਾਕਟਰੀ ਤੌਰ ਤੇ ਪ੍ਰਮਾਣਿਤ ਵਿਅਕਤੀ, ਜਿਸਨੂੰ ਹੈ:'],['by','प्रमाणित करने वाला:','ਪ੍ਰਮਾਣਿਤ ਕਰਨ ਵਾਲਾ:'],[' and ',' और ',' ਅਤੇ '],['a Government or Government-approved hospital or institute','सरकारी या सरकार द्वारा मान्यता प्राप्त अस्पताल या संस्थान','ਸਰਕਾਰੀ ਜਾਂ ਸਰਕਾਰ ਵੱਲੋਂ ਮਾਨਤਾ ਪ੍ਰਾਪਤ ਹਸਪਤਾਲ ਜਾਂ ਸੰਸਥਾ'],['Certificate or UDID no.','प्रमाणपत्र या UDID नंबर','ਸਰਟੀਫਿਕੇਟ ਜਾਂ UDID ਨੰਬਰ'],['autism','ऑटिज़्म','ਔਟਿਜ਼ਮ'],['intellectual disability','बौद्धिक दिव्यांगता','ਬੌਧਿਕ ਦਿਵਿਆਂਗਤਾ'],['cerebral palsy','सेरेब्रल पाल्सी','ਸੇਰੇਬ੍ਰਲ ਪਾਲਸੀ'],['special needs','विशेष आवश्यकता','ਵਿਸ਼ੇਸ਼ ਲੋੜਾਂ'],['Down syndrome','डाउन सिंड्रोम','ਡਾਊਨ ਸਿੰਡਰੋਮ'],
 ['Picture stories','चित्र कहानियाँ','ਤਸਵੀਰ ਕਹਾਣੀਆਂ'],['haircut, doctor, Diwali','बाल कटवाना, डॉक्टर, दिवाली','ਵਾਲ ਕਟਵਾਉਣਾ, ਡਾਕਟਰ, ਦੀਵਾਲੀ'],
 ['PHOTO','फ़ोटो','ਫ਼ੋਟੋ'],
 ['Special needs support card','विशेष आवश्यकता सहायता कार्ड','ਵਿਸ਼ੇਸ਼ ਲੋੜਾਂ ਸਹਾਇਤਾ ਕਾਰਡ'],['NAME','नाम','ਨਾਮ'],['Age','आयु','ਉਮਰ'],['years','वर्ष','ਸਾਲ'],['Additional information','अतिरिक्त जानकारी','ਵਾਧੂ ਜਾਣਕਾਰੀ'],['Parent or guardian','माता-पिता या अभिभावक','ਮਾਪੇ ਜਾਂ ਸਰਪ੍ਰਸਤ'],['Phone','फ़ोन','ਫ਼ੋਨ'],['Address','पता','ਪਤਾ'],['Declaration by parent','माता-पिता द्वारा घोषणा','ਮਾਪਿਆਂ ਵੱਲੋਂ ਘੋਸ਼ਣਾ'],
