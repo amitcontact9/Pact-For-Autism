@@ -1485,7 +1485,7 @@ document.getElementById('v-me').addEventListener('click',e=>{const f=e.target.cl
 /* ---------- VOICE TYPING ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const LANGS={en:'en-IN',hi:'hi-IN',pa:'pa-IN'};
-if(SR){new MutationObserver(()=>{document.querySelectorAll('textarea:not([data-mic]):not(#bin):not(#imcode)').forEach(ta=>{ta.dataset.mic=1;const b=document.createElement('button');b.type='button';b.className='btn alt mic';b.textContent='🎤 Speak';b.onclick=()=>{try{const r=new SR();r.lang=LANGS[S.lang||'en'];r.onresult=ev=>{ta.value=(ta.value?ta.value+' ':'')+ev.results[0][0].transcript;ta.dispatchEvent(new Event('input',{bubbles:true}))};r.onerror=()=>toast('Voice typing is not allowed here. Use the mic on your keyboard');r.start();toast('🎤 Listening…')}catch(x){toast('Use the mic on your keyboard')}};ta.after(b)})}).observe(document.body,{childList:true,subtree:true})}
+if(false&&SR){new MutationObserver(()=>{document.querySelectorAll('textarea:not([data-mic]):not(#bin):not(#imcode)').forEach(ta=>{ta.dataset.mic=1;const b=document.createElement('button');b.type='button';b.className='btn alt mic';b.textContent='🎤 Speak';b.onclick=()=>{try{const r=new SR();r.lang=LANGS[S.lang||'en'];r.onresult=ev=>{ta.value=(ta.value?ta.value+' ':'')+ev.results[0][0].transcript;ta.dispatchEvent(new Event('input',{bubbles:true}))};r.onerror=()=>toast('Voice typing is not allowed here. Use the mic on your keyboard');r.start();toast('🎤 Listening…')}catch(x){toast('Use the mic on your keyboard')}};ta.after(b)})}).observe(document.body,{childList:true,subtree:true})}
 /* ---------- PRINT ---------- */
 const printNow=()=>{try{window.print()}catch(e){toast('Printing is not allowed here. Use Copy summary instead')}};
 
