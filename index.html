@@ -1376,7 +1376,7 @@ $('drbox').onclick=e=>{const t=e.target.closest('[data-dv2]');if(t){curDoc=t.dat
 const TR=k=>{const t=k.travel||(k.travel={udid:'',addr:'',extra:''});if(!t.labels){const c=k.cond||[];t.labels=c.includes('A')?['A']:['SN']}t.place=t.place||'any';return t};
 const TLAB=[['A','AUTISTIC','🧩 Autism'],['H','HAS ADHD','⚡ ADHD'],['DS','DOWN SYNDROME','💛 Down syndrome'],['ID','INTELLECTUAL DISABILITY','🧠 Intellectual disability'],['CP','CEREBRAL PALSY','♿ Cerebral palsy'],['SN','','🌻 Only "special needs"'],['own','','✏️ My own words']];
 const TPL=[['any','🌐','Anywhere','Please let us go ahead in the queue, if you can'],['air','✈️','Airport','Please let us board early, or wait in a quiet place'],['train','🚆','Train or bus','Please let us get on first and sit down'],['mall','🛍️','Mall or shop','Please let us skip the long queue, if you can'],['sec','🛂','Security check','Please explain before touching, and check gently'],['hosp','🏥','Hospital','Please let us wait somewhere quiet, and see us early if you can']];
-async function drawTravel(){const k=kid(),t=TR(k),a=ageOf(k),W=1080,P=56,F='Nunito, system-ui, sans-serif';await loadMedia();const ph=latestPhoto();let img=null;if(ph){try{img=await createImageBitmap(ph.blob)}catch(e){}}
+async function drawTravel(){const k=kid(),t=TR(k),a=ageOf(k),W=1080,P=56,F='Arial, Helvetica, sans-serif',FL='"Times New Roman", Times, serif';await loadMedia();const ph=latestPhoto();let img=null;if(ph){try{img=await createImageBitmap(ph.blob)}catch(e){}}
  const L=t.labels||[];const words=L.map(x=>x==='own'?(t.own||'').toUpperCase():(TLAB.find(y=>y[0]==x)||[])[1]).filter(Boolean);const big=words.map(T).join(' + ');const pl=TPL.find(x=>x[0]==t.place)||TPL[0];
  const may=['wait in a long queue','cope with noise, crowds or the security beep','answer you or look at you',k.talk==='Non-verbal'?'speak':'follow fast instructions','sit still: I may flap, rock or make sounds'];
  const pls=[pl[3].replace(/^Please l/,'L'),'Treat me with dignity, respect and kindness','Speak calmly, use few words; please do not stare','Let my parent stay with me at all times'];
@@ -1391,13 +1391,14 @@ async function drawTravel(){const k=kid(),t=TR(k),a=ageOf(k),W=1080,P=56,F='Nuni
   const tx=P+ps+40,tw=W-tx-P;c.textBaseline='top';c.font=`900 60px ${F}`;let ty=y;if(draw)c.fillStyle='#152042';ty=draw?wrap(c,k.name,tx,ty,tw,66):ty+66;c.font=`800 36px ${F}`;if(draw){c.fillStyle='#5a6488';c.fillText(a!=null?a+' years':'',tx,ty+2)}ty+=52;
   c.font=`900 ${big.length>12?48:64}px ${F}`;if(draw){c.fillStyle='#e5383b';ty=wrap(c,big,tx,ty,tw,64);c.fillStyle='#152042';c.font=`900 40px ${F}`;wrap(c,T('(SPECIAL NEEDS PERSON)'),tx,ty+6,tw,48)}
   y+=ps+28;
-  const sec=(title,lines,bg,fs=35)=>{c.font=`700 ${fs}px ${F}`;let h=78;const lh=fs*1.3;for(const l of lines){const m=meas(l,W-2*P-50,lh,fs);h+=m}h+=14;if(draw){c.fillStyle=bg;roundRect(c,P,y,W-2*P,h,26);c.fill();c.fillStyle='#152042';c.font=`900 40px ${F}`;c.fillText(title,P+25,y+20);c.font=`700 ${fs}px ${F}`;let yy=y+76;for(const l of lines)yy=wrap(c,l,P+25,yy,W-2*P-50,lh)}y+=h+16};
-  const meas=(t,w,lh,fs)=>{c.font=`700 ${fs}px ${F}`;let n=1,line='';for(const wd of String(t).split(' ')){const s=line?line+' '+wd:wd;if(c.measureText(s).width>w&&line){n++;line=wd}else line=s}return n*lh};
+  const sec=(title,lines,bg,fs=35,BF=F,bw=700)=>{const tw=W-2*P-50;c.font=`900 40px ${F}`;const th=meas2(title,tw,48);let h=30+th+16;const lh=fs*1.3;for(const l of lines){h+=meas(l,tw,lh,fs,BF,bw)}h+=14;if(draw){c.fillStyle=bg;roundRect(c,P,y,W-2*P,h,26);c.fill();c.fillStyle='#152042';c.font=`900 40px ${F}`;let yy=wrap(c,title,P+25,y+20,tw,48)+12;c.font=`${bw} ${fs}px ${BF}`;for(const l of lines)yy=wrap(c,l,P+25,yy,tw,lh)}y+=h+16};
+  const meas2=(t,w,lh)=>{let n=1,line='';for(const wd of String(t).split(' ')){const s=line?line+' '+wd:wd;if(c.measureText(s).width>w&&line){n++;line=wd}else line=s}return n*lh};
+  const meas=(t,w,lh,fs,BF=F,bw=700)=>{c.font=`${bw} ${fs}px ${BF}`;let n=1,line='';for(const wd of String(t).split(' ')){const s=line?line+' '+wd:wd;if(c.measureText(s).width>w&&line){n++;line=wd}else line=s}return n*lh};
   sec(T('I may not be able to'),may.map(x=>'• '+T(x)),'#fff4d6');
-  sec(T('🙏 Please'),pls.map(x=>'• '+T(x)),'#dcf5ea');
+  sec(T('Support needed'),pls.map(x=>'• '+T(x)),'#dcf5ea');
   if(t.extra||k.allergy)sec(T('📝 Also'),[t.extra,k.allergy?'Allergy: '+k.allergy:''].filter(Boolean),'#ffe3e3');
   sec(T('📞 My parent'),[`${S.parent.name||'Parent'}: ${S.parent.phone||''}`+(t.udid?'  ·  UDID: '+t.udid:''),t.addr?'Address: '+t.addr:''].filter(Boolean),'#eef2ff');
-  if(law.length)sec(T('⚖️ The law'),law,'#eef2ff',27);
+  if(law.length)sec(T('Legal rights of persons with disabilities (India)'),law,'#eef2ff',29,FL,400);
   if(draw){c.fillStyle='#5a6488';c.font=`700 25px ${F}`;wrap(c,'Made by the parent with PACT Care Circle. Not a government document. Official proof: UDID card. Thank you for your kindness. Emergency: 112.',P,y,W-2*P,32)}
   return y+76};
  cv.width=W;cv.height=5000;const H=pass(false);cv.height=H;pass(true);return cv}
@@ -1507,6 +1508,8 @@ const printNow=()=>{try{window.print()}catch(e){toast('Printing is not allowed h
 
 /* ---------- LANGUAGES: English, Hindi, Punjabi ---------- */
 const I18N=[
+['Support needed','आवश्यक सहायता','ਲੋੜੀਂਦੀ ਸਹਾਇਤਾ'],
+['Legal rights of persons with disabilities (India)','दिव्यांगजनों के कानूनी अधिकार (भारत)','ਦਿਵਿਆਂਗ ਵਿਅਕਤੀਆਂ ਦੇ ਕਾਨੂੰਨੀ ਅਧਿਕਾਰ (ਭਾਰਤ)'],
 ['Come calmly and quietly','शांत और धीरे से आइए','ਸ਼ਾਂਤ ਅਤੇ ਹੌਲੀ ਆਓ'],
 ['Follow the calm plan on this card','इस कार्ड पर लिखा शांत करने का तरीका अपनाइए','ਇਸ ਕਾਰਡ ਉੱਤੇ ਲਿਖਿਆ ਸ਼ਾਂਤ ਕਰਨ ਦਾ ਤਰੀਕਾ ਅਪਣਾਓ'],
 ['Speak softly, use few words','धीरे बोलिए, कम शब्दों में','ਹੌਲੀ ਬੋਲੋ, ਘੱਟ ਸ਼ਬਦਾਂ ਵਿੱਚ'],
