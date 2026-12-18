@@ -1386,7 +1386,7 @@ async function drawTravel(){const k=kid(),t=TR(k),a=ageOf(k),W=1080,P=56,F='Aria
  if(['air','train','any'].includes(t.place)&&anyDis)law.push('Sec. 41: facilities for persons with disabilities at bus stops, stations and airports.');
  if(t.place==='air')law.push('DGCA CAR Sec. 3, Series M, Part I: airlines must assist, and cannot refuse boarding for disability alone.');
  const cv=document.createElement('canvas'),c=cv.getContext('2d');
- const pass=draw=>{let y=0;if(draw){c.fillStyle='#fff';c.fillRect(0,0,W,cv.height);c.fillStyle='#14213d';c.fillRect(0,0,W,118);c.fillStyle='#fff';c.font=`700 52px ${F}`;c.textBaseline='top';const ttl=T('Special needs support card').toUpperCase();c.fillText(ttl,(W-c.measureText(ttl).width)/2,34);c.fillStyle='#b08d2e';c.fillRect(0,118,W,6);c.strokeStyle='#14213d';c.lineWidth=4;c.strokeRect(2,2,W-4,cv.height-4)}
+ const pass=draw=>{let y=0;if(draw){c.fillStyle='#fff';c.fillRect(0,0,W,cv.height);c.fillStyle='#d8f0dc';c.fillRect(0,0,W,118);c.fillStyle='#14213d';c.font=`700 52px ${F}`;c.textBaseline='top';const ttl=T('Special needs support card').toUpperCase();c.fillText(ttl,(W-c.measureText(ttl).width)/2,34);c.fillStyle='#2e7d32';c.fillRect(0,118,W,6);c.strokeStyle='#14213d';c.lineWidth=4;c.strokeRect(2,2,W-4,cv.height-4)}
   y=160;const ps=260;if(draw){c.save();c.beginPath();c.rect(P,y,ps,ps);c.clip();if(img){const s=Math.max(ps/img.width,ps/img.height);c.drawImage(img,P+(ps-img.width*s)/2,y+(ps-img.height*s)/2,img.width*s,img.height*s)}else{c.fillStyle='#f1f3f8';c.fillRect(P,y,ps,ps);c.fillStyle='#8a90a6';c.font=`700 30px ${F}`;const pt=T('PHOTO');c.fillText(pt,P+(ps-c.measureText(pt).width)/2,y+ps/2-15)}c.restore();c.strokeStyle='#14213d';c.lineWidth=3;c.strokeRect(P,y,ps,ps)}
   const tx=P+ps+40,tw=W-tx-P;c.textBaseline='top';c.font=`400 26px ${F}`;let ty=y;if(draw){c.fillStyle='#5a6488';c.fillText(T('NAME'),tx,ty)}ty+=32;c.font=`700 56px ${F}`;if(draw)c.fillStyle='#14213d';ty=draw?wrap(c,k.name,tx,ty,tw,62):ty+62;c.font=`400 34px ${F}`;if(draw){c.fillStyle='#333';c.fillText(a!=null?T('Age')+': '+a+' '+T('years'):'',tx,ty+2)}ty+=50;
   c.font=`700 ${big.length>12?44:56}px ${F}`;if(draw){c.fillStyle='#b3261e';ty=wrap(c,big,tx,ty,tw,58);c.fillStyle='#14213d';c.font=`700 36px ${F}`;wrap(c,T('(SPECIAL NEEDS PERSON)'),tx,ty+6,tw,44)}
@@ -1398,7 +1398,7 @@ async function drawTravel(){const k=kid(),t=TR(k),a=ageOf(k),W=1080,P=56,F='Aria
   sec(T('Support needed'),pls.map(x=>'• '+T(x)),'#dcf5ea');
   if(t.extra||k.allergy)sec(T('Additional information'),[t.extra,k.allergy?'Allergy: '+k.allergy:''].filter(Boolean),'#ffe3e3');
   sec(T('Parent or guardian'),[`${T('Name')}: ${S.parent.name||'—'}`,`${T('Phone')}: ${S.parent.phone||'—'}`,t.udid?'UDID: '+t.udid:'',t.addr?T('Address')+': '+t.addr:''].filter(Boolean),'#eef2ff');
-  if(law.length)sec(T('Legal rights of persons with disabilities (India)'),law,'#eef2ff',30,FL,400);
+  if(law.length)sec(T('Legal rights of persons with disabilities'),law,'#eef2ff',30,FL,400);
   if(draw){c.fillStyle='#14213d';c.fillRect(P,y,W-2*P,2);c.fillStyle='#444';c.font=`italic 400 25px ${FL}`;wrap(c,T('Declaration by parent')+': '+(S.parent.name||'')+(t.date||k.updated?'  ·  '+(k.updated||''):'')+'. Made by the parent with PACT Care Circle. Not a government document. Official proof: UDID card. Emergency: 112.',P,y+12,W-2*P,32)}
   return y+96};
  cv.width=W;cv.height=5000;const H=pass(false);cv.height=H;pass(true);return cv}
@@ -1511,7 +1511,7 @@ const I18N=[
 ['PHOTO','फ़ोटो','ਫ਼ੋਟੋ'],
 ['Special needs support card','विशेष आवश्यकता सहायता कार्ड','ਵਿਸ਼ੇਸ਼ ਲੋੜਾਂ ਸਹਾਇਤਾ ਕਾਰਡ'],['NAME','नाम','ਨਾਮ'],['Age','आयु','ਉਮਰ'],['years','वर्ष','ਸਾਲ'],['Additional information','अतिरिक्त जानकारी','ਵਾਧੂ ਜਾਣਕਾਰੀ'],['Parent or guardian','माता-पिता या अभिभावक','ਮਾਪੇ ਜਾਂ ਸਰਪ੍ਰਸਤ'],['Phone','फ़ोन','ਫ਼ੋਨ'],['Address','पता','ਪਤਾ'],['Declaration by parent','माता-पिता द्वारा घोषणा','ਮਾਪਿਆਂ ਵੱਲੋਂ ਘੋਸ਼ਣਾ'],
 ['Support needed','आवश्यक सहायता','ਲੋੜੀਂਦੀ ਸਹਾਇਤਾ'],
-['Legal rights of persons with disabilities (India)','दिव्यांगजनों के कानूनी अधिकार (भारत)','ਦਿਵਿਆਂਗ ਵਿਅਕਤੀਆਂ ਦੇ ਕਾਨੂੰਨੀ ਅਧਿਕਾਰ (ਭਾਰਤ)'],
+['Legal rights of persons with disabilities','दिव्यांगजनों के कानूनी अधिकार','ਦਿਵਿਆਂਗ ਵਿਅਕਤੀਆਂ ਦੇ ਕਾਨੂੰਨੀ ਅਧਿਕਾਰ'],
 ['Come calmly and quietly','शांत और धीरे से आइए','ਸ਼ਾਂਤ ਅਤੇ ਹੌਲੀ ਆਓ'],
 ['Follow the calm plan on this card','इस कार्ड पर लिखा शांत करने का तरीका अपनाइए','ਇਸ ਕਾਰਡ ਉੱਤੇ ਲਿਖਿਆ ਸ਼ਾਂਤ ਕਰਨ ਦਾ ਤਰੀਕਾ ਅਪਣਾਓ'],
 ['Speak softly, use few words','धीरे बोलिए, कम शब्दों में','ਹੌਲੀ ਬੋਲੋ, ਘੱਟ ਸ਼ਬਦਾਂ ਵਿੱਚ'],
