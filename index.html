@@ -932,9 +932,25 @@ const CM_OPTS={
 const CM_DEF={do:[0,1,2,3,5],dont:[0,1,2,3,4],bring:[0,1,2]};
 const CM_LBL={do:['✅','Please do'],dont:['⛔','Please do not'],bring:['🎒','Please bring with you']};
 const cmOf=k=>{if(!k.cm){k.cm={do:CM_DEF.do.map(i=>CM_OPTS.do[i]),dont:CM_DEF.dont.map(i=>CM_OPTS.dont[i]),bring:CM_DEF.bring.map(i=>CM_OPTS.bring[i]),extra:{do:[],dont:[],bring:[]},note:''};save()}return k.cm};
-const cmText=k=>{const m=cmOf(k);const p=S.parent.name||'us';let t=`🙏 Hello from ${p}. This is ${k.name}'s care card for our care circle.\n\n📌 Please print it and put it on your fridge, or save it in your Photos or Files, so you can find it fast.\n\nWhen we message you for help:\n`;
- for(const g of ['do','dont','bring'])if(m[g].length)t+=`\n${CM_LBL[g][0]} ${CM_LBL[g][1]}:\n`+m[g].map(x=>'• '+x).join('\n')+'\n';
- if(m.note)t+='\n📝 '+m.note+'\n';return t+'\nIn an emergency call 112. Thank you for being there for us 💙'};
+const cmCode=k=>(cmOf(k).code||'BLUE CALL').toUpperCase();
+const cmPers=(x,k)=>{const n=k.name||'my child';return T(x).replace(/unless they are in danger/g,'unless there is danger').replace(/\bmy child\b/gi,n).replace(/मेरे बच्चे/g,n).replace(/ਮੇਰੇ ਬੱਚੇ/g,n)};
+const CMT={
+ en:{hi:(p,n)=>`🙏 Hello from ${p}. Thank you for being in ${n}'s close family and friends care circle. This is ${n}'s care card.`,
+  code:(c,n)=>`🔵 Our code word: "${c}"\nIf I call or message you and say "${c}", it means: please come quickly, ${n} or I need your help now. You do not need to ask questions. Just come, and read this card on the way.`,
+  print:'📌 Please print it and put it on your fridge, or save it in your Photos or Files, so you can find it fast.',
+  end:'🚨 In a medical emergency call 112.\n\nThank you for being family to us 💙'},
+ hi:{hi:(p,n)=>`🙏 ${p} की ओर से नमस्ते। ${n} के करीबी परिवार और दोस्तों के देखभाल समूह में होने के लिए धन्यवाद। यह ${n} का देखभाल कार्ड है।`,
+  code:(c,n)=>`🔵 हमारा कोड शब्द: "${c}"\nअगर मैं फ़ोन या मैसेज में "${c}" कहूँ, तो इसका मतलब है: कृपया जल्दी आइए, ${n} को या मुझे अभी आपकी मदद चाहिए। सवाल पूछने की ज़रूरत नहीं। बस आ जाइए, और रास्ते में यह कार्ड पढ़ लीजिए।`,
+  print:'📌 कृपया इसे प्रिंट करके फ्रिज पर लगाएँ, या फ़ोटो या फ़ाइल में सेव करें, ताकि जल्दी मिल जाए।',
+  end:'🚨 मेडिकल इमरजेंसी में 112 पर कॉल करें।\n\nहमारे परिवार जैसा होने के लिए धन्यवाद 💙'},
+ pa:{hi:(p,n)=>`🙏 ${p} ਵੱਲੋਂ ਸਤ ਸ੍ਰੀ ਅਕਾਲ। ${n} ਦੇ ਨੇੜਲੇ ਪਰਿਵਾਰ ਅਤੇ ਦੋਸਤਾਂ ਦੇ ਦੇਖਭਾਲ ਸਮੂਹ ਵਿੱਚ ਹੋਣ ਲਈ ਧੰਨਵਾਦ। ਇਹ ${n} ਦਾ ਦੇਖਭਾਲ ਕਾਰਡ ਹੈ।`,
+  code:(c,n)=>`🔵 ਸਾਡਾ ਕੋਡ ਸ਼ਬਦ: "${c}"\nਜੇ ਮੈਂ ਫ਼ੋਨ ਜਾਂ ਮੈਸੇਜ ਵਿੱਚ "${c}" ਕਹਾਂ, ਤਾਂ ਇਸਦਾ ਮਤਲਬ ਹੈ: ਕਿਰਪਾ ਕਰਕੇ ਜਲਦੀ ਆਓ, ${n} ਨੂੰ ਜਾਂ ਮੈਨੂੰ ਹੁਣੇ ਤੁਹਾਡੀ ਮਦਦ ਚਾਹੀਦੀ ਹੈ। ਸਵਾਲ ਪੁੱਛਣ ਦੀ ਲੋੜ ਨਹੀਂ। ਬੱਸ ਆ ਜਾਓ, ਅਤੇ ਰਸਤੇ ਵਿੱਚ ਇਹ ਕਾਰਡ ਪੜ੍ਹ ਲਓ।`,
+  print:'📌 ਕਿਰਪਾ ਕਰਕੇ ਇਸਨੂੰ ਪ੍ਰਿੰਟ ਕਰਕੇ ਫਰਿੱਜ ਉੱਤੇ ਲਗਾਓ, ਜਾਂ ਫ਼ੋਟੋ ਜਾਂ ਫ਼ਾਈਲ ਵਿੱਚ ਸੇਵ ਕਰੋ, ਤਾਂ ਜੋ ਜਲਦੀ ਮਿਲ ਜਾਵੇ।',
+  end:'🚨 ਮੈਡੀਕਲ ਐਮਰਜੈਂਸੀ ਵਿੱਚ 112 ਉੱਤੇ ਕਾਲ ਕਰੋ।\n\nਸਾਡੇ ਪਰਿਵਾਰ ਵਾਂਗ ਹੋਣ ਲਈ ਧੰਨਵਾਦ 💙'}};
+const cmText=k=>{const m=cmOf(k);const L=CMT[S.lang]||CMT.en;const p=S.parent.name||T('us');const n=k.name||'my child';
+ let t=L.hi(p,n)+'\n\n'+L.code(cmCode(k),n)+'\n\n'+L.print+'\n';
+ for(const g of ['do','dont','bring'])if(m[g].length)t+=`\n${CM_LBL[g][0]} ${T(CM_LBL[g][1])}:\n`+m[g].map(x=>'• '+cmPers(x,k)).join('\n')+'\n';
+ if(m.note)t+='\n📝 '+m.note+'\n';return t+'\n'+L.end};
 
 const SHOPTS2=[['basic','🧒 Name, age, condition, how they talk, dislikes',1],['plan','🌋 Meltdown plan: early signs, what calms, what to avoid, notes'],['med','💊 Medicines, allergies, blood group, health, food'],['contacts','📞 Your number, doctor and therapist numbers'],['circle','🤝 Circle families and their roles']];
 let shok=false,posterURL='';
@@ -954,7 +970,7 @@ function drawPoster(){
  if(o.plan){add('👀','Signs I am getting upset',[(k.signs||[]).join(', ')],'#fff4d6');add('✅','What calms me',[(k.calms||[]).join(', ')],'#dcf5ea');add('⛔','Please avoid',[k.avoid||''],'#ffe3e3');add('📝','Good to know',[k.notes||''],'#eef2ff');learnt(k).forEach(l=>add(l.i,'If I am: '+l.t,[l.works?'✅ '+l.works:'',l.not?'❌ '+l.not:''],'#eef2ff'))}
  if(o.med){add('💊','Medicines',(k.meds||[]).map(m=>m.n+' '+(m.d||'')+(m.t?' at '+m.t:'')).concat(k.missed?['If missed: '+k.missed]:[]),'#eef2ff');add('⚠️','Allergies',[k.allergy||'None known'],'#ffe3e3');add('🩺','Health',[k.blood?'Blood group '+k.blood:'',k.health||'',k.diet?'Food: '+k.diet:''],'#eef2ff')}
  if(o.contacts){const L=[];if(S.parent.phone)L.push('Parent '+(S.parent.name||'')+': '+S.parent.phone);S.contacts.forEach(x=>{const r=ROLES.find(r=>r[0]==x.role)||ROLES.at(-1);L.push((x.name||r[2])+' · '+r[2]+': '+x.phone)});add('📞','Call',L,'#dcf5ea')}
- {const cm=cmOf(kid()),bl=a=>a.map(x=>'• '+x);add(CM_LBL.do[0],'When we ask for help, please do',bl(cm.do),'#dcf5ea');add(CM_LBL.dont[0],'Please do not',bl(cm.dont),'#ffe3e3');add(CM_LBL.bring[0],'Please bring',bl(cm.bring),'#fff4d6');if(cm.note)add('📝','Also',[cm.note],'#eef2ff')}
+ {const kk=kid(),cm=cmOf(kk),bl=a=>a.map(x=>'• '+cmPers(x,kk));add('🔵',T('Code word')+': "'+cmCode(kk)+'"',[T('If I say this, please come quickly. We need your help now.')],'#dbe7ff');add(CM_LBL.do[0],'When we ask for help, please do',bl(cm.do),'#dcf5ea');add(CM_LBL.dont[0],'Please do not',bl(cm.dont),'#ffe3e3');add(CM_LBL.bring[0],'Please bring',bl(cm.bring),'#fff4d6');if(cm.note)add('📝','Also',[cm.note],'#eef2ff')}
  if(o.circle)add('🤝','Our circle',S.circle.map(f=>f.name+': '+(f.phone||'')+((f.duties||[]).length?' · '+f.duties.map(d=>DUTIES.find(x=>x[0]==d)?.[1]).join(', '):'')),'#eef2ff');
  const c=cv.getContext('2d');const pass=draw=>{let y=0;
   if(draw){c.fillStyle='#ffffff';c.fillRect(0,0,W,cv.height);c.fillStyle='#23408e';c.fillRect(0,0,W,250)}
@@ -975,7 +991,7 @@ R.share=()=>{
  $('shsteps').innerHTML=[0,1,2,3].map(i=>`<span class="${i<=shs?'on':''}"></span>`).join('');
  let h='';
  if(shs===0)h=`<h2>📤 What will you share?</h2><p class="muted">Tap to turn each part on or off. Only what is green is sent.</p>${SHOPTS2.map(o=>`<button class="shopt${shsel[o[0]]?' on':''}" data-so="${o[0]}" ${o[2]?'disabled':''}><span>${shsel[o[0]]?'✅':'⬜'}</span>${esc(o[1])}${o[2]?' <small>(always)</small>':''}</button>`).join('')}<p class="note">Date of birth is never shared, only the age.</p><button class="btn wide" id="shn">Next: message to circle →</button>`;
- if(shs===1){const m=cmOf(k);h=`<h2>💬 Message to your circle</h2><p class="muted">This goes with the card. Tap to choose. Add your own at the bottom of each list.</p>${['do','dont','bring'].map(g=>{const all=[...CM_OPTS[g],...m.extra[g].filter(x=>!CM_OPTS[g].includes(x))];return `<h3>${CM_LBL[g][0]} ${CM_LBL[g][1]}</h3>${all.map(x=>`<button class="shopt${m[g].includes(x)?' on':''}" data-cg="${g}" data-cx="${esc(x)}"><span>${m[g].includes(x)?'✅':'⬜'}</span>${esc(x)}</button>`).join('')}<div class="row"><input id="cmi-${g}" placeholder="Add your own" style="flex:1"><button class="btn alt" data-cadd="${g}">➕</button></div>`}).join('')}<label for="cmnote">📝 Anything else</label><textarea id="cmnote" placeholder="e.g. He likes it when you hum softly">${esc(m.note)}</textarea><div class="row" style="margin-top:14px"><button class="btn alt" id="shb" style="flex:1">← Back</button><button class="btn" id="shn" style="flex:2">Next: check it →</button></div>`}
+ if(shs===1){const m=cmOf(k);h=`<h2>💬 Message to your circle</h2><p class="muted">This goes with the card. Tap to choose. Add your own at the bottom of each list.</p><div class="card"><label for="cmcode">🔵 Code word for "come quickly, I need help"</label><input id="cmcode" value="${esc(m.code||'BLUE CALL')}" maxlength="24" autocapitalize="characters"><p class="muted" style="margin:6px 0 0">Short and easy to say, e.g. BLUE CALL. Your circle will know it means come now.</p></div>${['do','dont','bring'].map(g=>{const all=[...CM_OPTS[g],...m.extra[g].filter(x=>!CM_OPTS[g].includes(x))];return `<h3>${CM_LBL[g][0]} ${CM_LBL[g][1]}</h3>${all.map(x=>`<button class="shopt${m[g].includes(x)?' on':''}" data-cg="${g}" data-cx="${esc(x)}"><span>${m[g].includes(x)?'✅':'⬜'}</span>${esc(x)}</button>`).join('')}<div class="row"><input id="cmi-${g}" placeholder="Add your own" style="flex:1"><button class="btn alt" data-cadd="${g}">➕</button></div>`}).join('')}<label for="cmnote">📝 Anything else</label><textarea id="cmnote" placeholder="e.g. Humming softly helps">${esc(m.note)}</textarea><div class="row" style="margin-top:14px"><button class="btn alt" id="shb" style="flex:1">← Back</button><button class="btn" id="shn" style="flex:2">Next: check it →</button></div>`}
  if(shs===2){const cv=drawPoster();posterURL=cv.toDataURL('image/png');
   h=`<h2>👀 Check before you send</h2><p class="muted">This is exactly what your circle will see.</p><div class="lbl">💬 The message</div><div class="card msgprev">${esc(cmText(k))}</div><div class="lbl">🖼️ The care card</div><img class="poster" src="${posterURL}" alt="Care card preview">
   <div class="card"><div class="lbl">✅ Will be shared</div>${SHOPTS2.filter(o=>shsel[o[0]]).map(o=>`<div>${esc(o[1])}</div>`).join('')}
@@ -1003,7 +1019,7 @@ $('shbox').onclick=async e=>{const t=e.target;const k=kid();
  if(t.dataset.cadd){const g=t.dataset.cadd,v=$('cmi-'+g).value.trim();if(!v)return;const m=cmOf(k);m.extra[g].push(v);m[g].push(v);save();const y=window.scrollY;R.share();window.scrollTo(0,y)}
  if(t.id==='shcp2'){markShared();copy(enc(packet2()))}
 };
-$('shbox').oninput=e=>{if(e.target.id==='cmnote'){const k=kid();cmOf(k).note=e.target.value;save()}};
+$('shbox').oninput=e=>{if(e.target.id==='cmnote'){const k=kid();cmOf(k).note=e.target.value;save()}if(e.target.id==='cmcode'){const k=kid();cmOf(k).code=e.target.value.trim()||'BLUE CALL';save()}};
 $('shbox').onchange=e=>{if(e.target.id==='shck'){shok=e.target.checked;$('shn').disabled=!shok}};
 
 /* ---------- DOCUMENTS (IndexedDB, on device only) ---------- */
@@ -1491,6 +1507,34 @@ const printNow=()=>{try{window.print()}catch(e){toast('Printing is not allowed h
 
 /* ---------- LANGUAGES: English, Hindi, Punjabi ---------- */
 const I18N=[
+['Come calmly and quietly','शांत और धीरे से आइए','ਸ਼ਾਂਤ ਅਤੇ ਹੌਲੀ ਆਓ'],
+['Follow the calm plan on this card','इस कार्ड पर लिखा शांत करने का तरीका अपनाइए','ਇਸ ਕਾਰਡ ਉੱਤੇ ਲਿਖਿਆ ਸ਼ਾਂਤ ਕਰਨ ਦਾ ਤਰੀਕਾ ਅਪਣਾਓ'],
+['Speak softly, use few words','धीरे बोलिए, कम शब्दों में','ਹੌਲੀ ਬੋਲੋ, ਘੱਟ ਸ਼ਬਦਾਂ ਵਿੱਚ'],
+['Take the other children to another room','दूसरे बच्चों को दूसरे कमरे में ले जाइए','ਦੂਜੇ ਬੱਚਿਆਂ ਨੂੰ ਦੂਜੇ ਕਮਰੇ ਵਿੱਚ ਲੈ ਜਾਓ'],
+['Give my child space and wait','मेरे बच्चे को जगह दीजिए और रुकिए','ਮੇਰੇ ਬੱਚੇ ਨੂੰ ਥਾਂ ਦਿਓ ਅਤੇ ਉਡੀਕ ਕਰੋ'],
+['Take over for a while so I can breathe','थोड़ी देर संभाल लीजिए ताकि मैं साँस ले सकूँ','ਥੋੜ੍ਹੀ ਦੇਰ ਸੰਭਾਲ ਲਓ ਤਾਂ ਜੋ ਮੈਂ ਸਾਹ ਲੈ ਸਕਾਂ'],
+['Sit with me if I am upset','अगर मैं परेशान हूँ तो मेरे साथ बैठिए','ਜੇ ਮੈਂ ਪਰੇਸ਼ਾਨ ਹਾਂ ਤਾਂ ਮੇਰੇ ਨਾਲ ਬੈਠੋ'],
+['Call me if you are not sure','पक्का न हो तो मुझे फ़ोन कीजिए','ਪੱਕਾ ਨਾ ਹੋਵੇ ਤਾਂ ਮੈਨੂੰ ਫ਼ੋਨ ਕਰੋ'],
+['Do not react to a meltdown or tantrum: stay calm and quiet','मेल्टडाउन या गुस्से पर प्रतिक्रिया न दें: शांत और चुप रहें','ਮੈਲਟਡਾਊਨ ਜਾਂ ਗੁੱਸੇ ਉੱਤੇ ਪ੍ਰਤੀਕਿਰਿਆ ਨਾ ਦਿਓ: ਸ਼ਾਂਤ ਅਤੇ ਚੁੱਪ ਰਹੋ'],
+['Do not crowd around or stare','भीड़ न लगाएँ, घूरें नहीं','ਭੀੜ ਨਾ ਲਾਓ, ਘੂਰੋ ਨਾ'],
+['Do not hold or touch my child unless they are in danger','खतरा न हो तो मेरे बच्चे को न पकड़ें, न छुएँ','ਖ਼ਤਰਾ ਨਾ ਹੋਵੇ ਤਾਂ ਮੇਰੇ ਬੱਚੇ ਨੂੰ ਨਾ ਫੜੋ, ਨਾ ਛੂਹੋ'],
+['Do not give food or medicine that is not on this card','इस कार्ड पर न लिखा खाना या दवा न दें','ਇਸ ਕਾਰਡ ਉੱਤੇ ਨਾ ਲਿਖਿਆ ਖਾਣਾ ਜਾਂ ਦਵਾਈ ਨਾ ਦਿਓ'],
+['Do not take photos or videos','फ़ोटो या वीडियो न लें','ਫ਼ੋਟੋ ਜਾਂ ਵੀਡੀਓ ਨਾ ਲਓ'],
+['Do not scold my child or advise me in the moment','उस समय मेरे बच्चे को न डाँटें, मुझे सलाह न दें','ਉਸ ਵੇਲੇ ਮੇਰੇ ਬੱਚੇ ਨੂੰ ਨਾ ਝਿੜਕੋ, ਮੈਨੂੰ ਸਲਾਹ ਨਾ ਦਿਓ'],
+['No strong perfume, loud phone or loud toys','तेज़ खुशबू, तेज़ फ़ोन या शोर वाले खिलौने नहीं','ਤੇਜ਼ ਖੁਸ਼ਬੂ, ਉੱਚੀ ਫ਼ੋਨ ਜਾਂ ਰੌਲੇ ਵਾਲੇ ਖਿਡੌਣੇ ਨਹੀਂ'],
+['Your phone, charged','आपका फ़ोन, चार्ज किया हुआ','ਤੁਹਾਡਾ ਫ਼ੋਨ, ਚਾਰਜ ਕੀਤਾ ਹੋਇਆ'],
+['Something ready to eat for us','हमारे लिए कुछ तैयार खाना','ਸਾਡੇ ਲਈ ਕੁਝ ਤਿਆਰ ਖਾਣਾ'],
+['A water bottle','पानी की बोतल','ਪਾਣੀ ਦੀ ਬੋਤਲ'],
+['This care card','यह देखभाल कार्ड','ਇਹ ਦੇਖਭਾਲ ਕਾਰਡ'],
+['Ear defenders or headphones','कान ढकने वाले हेडफ़ोन','ਕੰਨ ਢੱਕਣ ਵਾਲੇ ਹੈੱਡਫ਼ੋਨ'],
+['A quiet activity: colouring, puzzle','कोई शांत खेल: रंग भरना, पहेली','ਕੋਈ ਸ਼ਾਂਤ ਖੇਡ: ਰੰਗ ਭਰਨਾ, ਬੁਝਾਰਤ'],
+['Car keys, in case we must go to hospital','गाड़ी की चाबी, अगर अस्पताल जाना पड़े','ਗੱਡੀ ਦੀ ਚਾਬੀ, ਜੇ ਹਸਪਤਾਲ ਜਾਣਾ ਪਵੇ'],
+['Please do','कृपया करें','ਕਿਰਪਾ ਕਰਕੇ ਕਰੋ'],
+['Please do not','कृपया न करें','ਕਿਰਪਾ ਕਰਕੇ ਨਾ ਕਰੋ'],
+['Please bring with you','कृपया साथ लाएँ','ਕਿਰਪਾ ਕਰਕੇ ਨਾਲ ਲਿਆਓ'],
+['Code word','कोड शब्द','ਕੋਡ ਸ਼ਬਦ'],
+['If I say this, please come quickly. We need your help now.','अगर मैं यह कहूँ, तो कृपया जल्दी आइए। हमें अभी आपकी मदद चाहिए।','ਜੇ ਮੈਂ ਇਹ ਕਹਾਂ, ਤਾਂ ਕਿਰਪਾ ਕਰਕੇ ਜਲਦੀ ਆਓ। ਸਾਨੂੰ ਹੁਣੇ ਤੁਹਾਡੀ ਮਦਦ ਚਾਹੀਦੀ ਹੈ।'],
+['us','हम','ਅਸੀਂ'],
 ['PACT Care Circle','PACT केयर सर्कल','PACT ਕੇਅਰ ਸਰਕਲ'],
 ['🚨 Emergency','🚨 आपातकाल','🚨 ਐਮਰਜੈਂਸੀ'],
 ["🩺 Doctor's corner: everything about my child",'🩺 डॉक्टर कॉर्नर: मेरे बच्चे की पूरी जानकारी','🩺 ਡਾਕਟਰ ਕਾਰਨਰ: ਮੇਰੇ ਬੱਚੇ ਦੀ ਪੂਰੀ ਜਾਣਕਾਰੀ'],
