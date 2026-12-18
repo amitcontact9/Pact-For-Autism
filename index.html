@@ -1429,7 +1429,7 @@ async function drawTravel(){const k=kid(),t=TR(k),a=ageOf(k),W=1080,P=56,F='Aria
   const meas2=(t,w,lh)=>{c.font=`700 34px ${F}`;let n=1,line='';for(const wd of String(t).split(' ')){const s=line?line+' '+wd:wd;if(c.measureText(s).width>w&&line){n++;line=wd}else line=s}return n*lh};
   const meas=(t,w,lh,fs,BF=F,bw=400)=>{c.font=`${bw} ${fs}px ${BF}`;let n=1,line='';for(const wd of String(t).split(' ')){const s=line?line+' '+wd:wd;if(c.measureText(s).width>w&&line){n++;line=wd}else line=s}return n*lh};
   sec(T('I may not be able to'),may.map(x=>'• '+T(x)),'#fff4d6',33,F,700);
-  sec(T('Support needed'),pls.map(x=>'• '+T(x)),'#dcf5ea');
+  sec(T('Support needed'),pls.map(x=>'• '+T(x)),'#dcf5ea',33,F,700);
   if(t.extra||k.allergy)sec(T('Additional information'),[t.extra,k.allergy?'Allergy: '+k.allergy:''].filter(Boolean),'#ffe3e3');
   sec(T('Parent or guardian'),[`${T('Name')}: ${S.parent.name||'—'}`,`${T('Phone')}: ${S.parent.phone||'—'}`,t.udid?'UDID: '+t.udid:'',t.addr?T('Address')+': '+t.addr:''].filter(Boolean),'#eef2ff');
   if(law.length)sec(T('Legal rights of persons with disabilities'),law,'#eef2ff',30,FL,400);
