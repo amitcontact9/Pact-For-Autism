@@ -634,6 +634,7 @@ const ageOf=k=>{if(!k)return null;if(k.dob){const b=new Date(k.dob+'T00:00');con
 const groupOf=a=>a==null?'3-6':a<3?'0-3':a<6?'3-6':a<13?'6-12':a<18?'13-18':'18+';
 const bandTxt=a=>a==null?'🎂 Add date of birth or age':`🎂 ${a} years · the app shows ${AGES.find(x=>x[0]==groupOf(a))[1]} ${AGES.find(x=>x[0]==groupOf(a))[2]} content`;
 const condTxt=k=>(k.cond||[]).map(c=>COND.find(x=>x[0]==c)?.[1]).filter(Boolean).join(' + ')||'—';
+const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===11&&d[0]==='0')d=d.slice(1);if(d.length===10)d='91'+d;return d};
 const callRow=(ic,name,sub,ph,red)=>ph?`<a class="call${red?' red':''}" href="${esc(tel(ph))}"><b>${ic}</b><div><strong>${esc(name)}</strong><span>${esc(sub)} · ${esc(ph)}</span></div><em>Call</em></a>`:'';
 
 /* ---------- router ---------- */
@@ -722,7 +723,7 @@ R.beh=()=>{
  <div class="card no"><div class="lbl">⛔ Avoid</div>${li(b.x)}</div>
  ${b.r?`<div class="card doc"><div class="lbl">🩺 Call the doctor or therapist if</div><p style="margin:0">${esc(b.r)}</p></div>`:''}
  ${b.big&&(a==null||a>=13)?`<div class="card no"><div class="lbl">🧑 Teen or adult who is big and strong: stay safe</div>${li(ADULT)}<p class="note" style="margin-top:6px">Based on standard de-escalation advice (CPI). Ask your therapist for a written behaviour support plan.</p></div>`:''}
- ${k?`<div class="card doc"><div class="lbl">📝 For ${esc(k.name||'my child')}: what we have learnt</div><label for="bnw" style="margin-top:4px">✅ This works</label><textarea id="bnw" placeholder="e.g. Pressing his head gently calms him">${esc(n.works)}</textarea><label for="bnn">❌ This makes it worse</label><textarea id="bnn" placeholder="e.g. Asking questions">${esc(n.not)}</textarea><p class="note">Saved on this phone. It shows on the profile and the care card, so everyone around your child knows.</p></div>`:''}
+ ${k?`<div class="card doc"><div class="lbl">📝 For ${esc(k.name||'my child')}: what we have learnt</div><label for="bnw" style="margin-top:4px">✅ This works</label><textarea id="bnw" placeholder="e.g. Gently pressing the head calms">${esc(n.works)}</textarea><label for="bnn">❌ This makes it worse</label><textarea id="bnn" placeholder="e.g. Asking questions">${esc(n.not)}</textarea><p class="note">Saved on this phone. It shows on the profile and the care card, so everyone around your child knows.</p></div>`:''}
  <button class="btn wide" data-go="calm">🌊 Calm now steps</button>`;
  if(n&&(n.works||n.not)){$('behbox').insertAdjacentHTML('afterbegin',`<div class="card do"><div class="lbl">⭐ What works for ${esc(k.name)}</div>${n.works?`<p style="margin:2px 0">✅ ${esc(n.works)}</p>`:''}${n.not?`<p style="margin:2px 0">❌ ${esc(n.not)}</p>`:''}</div>`)}
 };
@@ -755,7 +756,7 @@ $('cbub').onclick=()=>breathe($('cbub'));$('mbub').onclick=()=>breathe($('mbub')
 R.me=()=>{
  let h='';
  S.help.forEach(x=>h+=callRow('💙',x.name,'My person',x.phone));
- S.circle.slice(0,2).forEach(f=>{if(f.phone)h+=`<a class="call" href="https://wa.me/${esc(String(f.phone).replace(/\D/g,''))}?text=${encodeURIComponent('Hi, I am having a really hard time right now. Can you call me or come over?')}"><b>🤝</b><div><strong>${esc(f.name)}</strong><span>Send "I need help" on WhatsApp</span></div><em>Send</em></a>`});
+ S.circle.slice(0,2).forEach(f=>{if(f.phone)h+=`<a class="call" href="https://wa.me/${waNum(f.phone)}?text=${encodeURIComponent('Hi, I am having a really hard time right now. Can you call me or come over?')}"><b>🤝</b><div><strong>${esc(f.name)}</strong><span>Send "I need help" on WhatsApp</span></div><em>Send</em></a>`});
  h+=callRow('☎️','Tele-MANAS 14416','Free, 24x7, in Indian languages','14416');
  h+=callRow('🚨','In danger? Call 112','If you might hurt yourself or someone','112',1);
  if(!S.help.length)h=`<div class="card muted">Add a friend, partner or counsellor to call on hard days in <a href="#setup" data-go="setup">My setup</a>.</div>`+h;
