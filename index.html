@@ -103,7 +103,7 @@ h3{font-size:19px;margin:18px 0 8px;font-weight:900}
 .card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .pill{display:inline-flex;align-items:center;gap:6px;background:var(--main2);border-radius:99px;padding:6px 12px;font-weight:700;font-size:15px}
-.tag{font-size:13px;font-weight:800;border-radius:8px;padding:2px 8px;background:var(--main2);color:var(--ink)}
+.tag{display:inline-block;line-height:1.35;font-size:13px;font-weight:800;border-radius:8px;padding:2px 8px;background:var(--main2);color:var(--ink)}
 .list{list-style:none;padding:0;margin:0}
 .list li{display:flex;gap:10px;padding:7px 0;align-items:flex-start;border-bottom:1px dashed var(--line)}
 .list li:last-child{border:0}
@@ -1224,7 +1224,7 @@ const stars=()=>{const k=kid();S.stars=S.stars||{};return S.stars[k?.id||'_']||(
 const exRow=([e,i],dn)=>`<div class="card act"><b>${e[0]}</b><div><strong>${esc(e[1])}</strong><div>${esc(e[2])}</div><span class="tag">${esc((EXC.find(c=>c[0]==e[4])||[])[1]+' '+e[3])}</span></div><button class="done${dn.includes(i)?' on':''}" data-ex="${i}" aria-label="Done">✓</button></div>`;
 R.ex=()=>{const k=kid();const a=ageOf(k);const dn=EXD();const st=stars();
  $('exsub').textContent=`${exToday().length} small exercises for ${k?.name||'your child'}${a!=null?' ('+a+' years)':''}. About 10 minutes each. New ones every day.`;
- $('exstars').textContent=`⭐ ${st.n} of ${st.goal} stars → 🎁 ${st.reward}`;$('exbar').style.width=Math.min(100,st.n/st.goal*100)+'%';
+ $('exstars').textContent=st.n>=st.goal?`🎉 ${st.goal} stars! Time for 🎁 ${st.reward}`:`⭐ ${st.n} of ${st.goal} stars → 🎁 ${st.reward}`;$('exbar').style.width=Math.min(100,st.n/st.goal*100)+'%';
  $('exlist').innerHTML=exToday().map(x=>exRow(x,dn)).join('');
  $('extabs').innerHTML=EXC.map(c=>`<button class="chip${c[0]==exc?' on':''}" data-exc="${c[0]}">${c[1]} ${c[2]}</button>`).join('');
  $('exall').innerHTML=exFor(a).filter(([e])=>e[4]===exc).map(x=>exRow(x,dn)).join('');
