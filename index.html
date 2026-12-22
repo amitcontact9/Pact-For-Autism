@@ -1151,8 +1151,8 @@ const histItems=async()=>{const k=kid();if(!k)return[];await loadDocs();const ou
  (k.medhist||[]).forEach(m=>out.push({d:m.d,c:'meds',i:m.stop?'⏹️':'💊',t:(m.stop?'Stopped ':'Started ')+m.n,s:m.dose||''}));
  MOM().forEach(m=>out.push({d:m.date,c:'diary',i:m.mood==='sad'?'😢':'😄',t:(m.mood==='sad'?'Sad moment':'Happy moment')+' '+new Date(m.ts).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}),s:[m.tags.join(', '),m.note].filter(Boolean).join(' · ')}));
  HL().forEach(x=>{const t=HTYPES.find(h=>h[0]==x.type)||HTYPES.at(-1);out.push({d:x.date,c:'helps',i:EFF[x.eff][0],t:t[1]+' '+x.what,s:x.note||''})});
- const months={};Object.entries(S.logs[k.id]||{}).forEach(([d,l])=>{const m=d.slice(0,7);months[m]=months[m]||{n:0,melt:0,mood:0,mc:0};months[m].n++;months[m].melt+=l.melt||0;if(l.mood!=null){months[m].mood+=l.mood;months[m].mc++}});
- Object.entries(months).forEach(([m,v])=>out.push({d:m+'-28',c:'diary',i:'📒',t:'Diary: '+new Date(m+'-15T00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'}),s:`${v.n} days noted · ${v.melt} meltdowns${v.mc?' · mood '+MOODS[Math.round(v.mood/v.mc)]:''}`}));
+ const months={};Object.entries(S.logs[k.id]||{}).forEach(([d,l])=>{const m=d.slice(0,7);months[m]=months[m]||{n:0,melt:0,mood:0,mc:0,last:d};if(d>months[m].last)months[m].last=d;months[m].n++;months[m].melt+=l.melt||0;if(l.mood!=null){months[m].mood+=l.mood;months[m].mc++}});
+ Object.entries(months).forEach(([m,v])=>out.push({d:v.last,c:'diary',i:'📒',t:'Diary: '+new Date(m+'-15T00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'}),s:`${v.n} days noted · ${v.melt} meltdowns${v.mc?' · mood '+MOODS[Math.round(v.mood/v.mc)]:''}`}));
  return out.sort((a,b)=>(b.d||'').localeCompare(a.d||''))};
 R.history=async()=>{const all=await histItems();
  $('hitabs').innerHTML=[['all','All'],['docs','📁 Reports'],['meds','💊 Medicines'],['helps','🧪 What helps'],['diary','📒 Diary']].map(t=>`<button class="chip${hif==t[0]?' on':''}" data-hif="${t[0]}">${t[1]}</button>`).join('');
