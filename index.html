@@ -1114,10 +1114,10 @@ const pickFile=async f=>{if(!f)return;scType='med';$('stitle').value='';$('sdate
  scPdf=null;$('scv').parentElement.style.display='';document.querySelectorAll('#srot').forEach(b=>b.parentElement.style.display='');
  try{scImg=await loadImg(f);scRot=0;go('scan');requestAnimationFrame(scStart);R.scanForm()}catch(e){toast('Could not open that picture')}};
 $('dcam').onchange=e=>{pickFile(e.target.files[0]);e.target.value=''};$('dfile').onchange=e=>{pickFile(e.target.files[0]);e.target.value=''};
-R.scan=()=>{};R.scanForm=()=>{$('stype').innerHTML=DTYPES.map(t=>`<button class="chip${t[0]==scType?' on':''}" data-sty="${t[0]}">${t[1]} ${t[2]}</button>`).join('');$('sbw').textContent=scBW?'✨ Scan look: on':'🎨 Colour'};
+R.scan=()=>{if(!scImg&&!scPdf){setTimeout(()=>go('docs'),0)}};R.scanForm=()=>{$('stype').innerHTML=DTYPES.map(t=>`<button class="chip${t[0]==scType?' on':''}" data-sty="${t[0]}">${t[1]} ${t[2]}</button>`).join('');$('sbw').textContent=scBW?'✨ Scan look: on':'🎨 Colour'};
 $('stype').onclick=e=>{const t=e.target.closest('[data-sty]');if(t){scType=t.dataset.sty;R.scanForm()}};
-$('srot').onclick=()=>{scRot=(scRot+1)%4;scStart()};
-$('sfull').onclick=()=>{scQ=[[0,0],[scSrc.width,0],[scSrc.width,scSrc.height],[0,scSrc.height]];scDraw()};
+$('srot').onclick=()=>{if(!scImg)return;scRot=(scRot+1)%4;scStart()};
+$('sfull').onclick=()=>{if(!scImg||!scSrc)return;scQ=[[0,0],[scSrc.width,0],[scSrc.width,scSrc.height],[0,scSrc.height]];scDraw()};
 $('sbw').onclick=()=>{scBW=!scBW;R.scanForm()};
 $('ssave').onclick=async()=>{const k=kid();if(!k){toast('Add your child in setup first');return}$('ssave').disabled=true;$('ssave').textContent='Saving…';
  try{let blob,thumb='';if(scPdf){blob=scPdf}else{const o=warp();blob=await new Promise(r=>o.toBlob(r,'image/jpeg',.85));const t=document.createElement('canvas');const tw=240;t.width=tw;t.height=Math.round(o.height*tw/o.width);t.getContext('2d').drawImage(o,0,0,t.width,t.height);thumb=t.toDataURL('image/jpeg',.7)}
